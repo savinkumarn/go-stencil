@@ -1,0 +1,435 @@
+openapi: 3.0.3
+info:
+  title: Go-Stencil REST API
+  description: |
+    REST API server built with Go-Stencil framework.
+
+    ## Authentication
+    All endpoints require the following headers for distributed tracing and user identification:
+    - `x-b3-traceid`: Alphanumeric trace ID
+    - `x-b3-spanid`: Alphanumeric span ID
+    - `user-id`: Alphanumeric user identifier
+
+    ## Response Headers
+    All successful responses include:
+    - `x-b3-traceid`: Echo of request trace ID
+    - `x-b3-spanid`: Echo of request span ID
+    - `user-id`: Echo of request user ID
+    - `x-request-id`: Generated unique request ID
+  version: 1.0.0
+  contact:
+    name: API Support
+    email: support@example.com
+
+servers:
+  - url: http://localhost:6789
+    description: Local development server
+
+tags:
+  - name: Test
+    description: Test CRUD operations
+
+paths:
+  /test/create:
+    post:
+      tags:
+        - Test
+      summary: Create a new test
+      description: Creates a new test record in the database
+      operationId: createTest
+      parameters:
+        - $ref: '#/components/parameters/TraceIdHeader'
+        - $ref: '#/components/parameters/SpanIdHeader'
+        - $ref: '#/components/parameters/UserIdHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTestRequest'
+      responses:
+        '201':
+          description: Test created successfully
+          headers:
+            x-b3-traceid:
+              $ref: '#/components/headers/TraceIdHeader'
+            x-b3-spanid:
+              $ref: '#/components/headers/SpanIdHeader'
+            user-id:
+              $ref: '#/components/headers/UserIdHeader'
+            x-request-id:
+              $ref: '#/components/headers/RequestIdHeader'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Test'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /test/get:
+    get:
+      tags:
+        - Test
+      summary: Get test by ID
+      description: Retrieves a test record by its ID
+      operationId: getTest
+      parameters:
+        - $ref: '#/components/parameters/TraceIdHeader'
+        - $ref: '#/components/parameters/SpanIdHeader'
+        - $ref: '#/components/parameters/UserIdHeader'
+        - name: id
+          in: query
+          description: Test ID
+          required: true
+          schema:
+            type: string
+            example: test123
+      responses:
+        '200':
+          description: Test retrieved successfully
+          headers:
+            x-b3-traceid:
+              $ref: '#/components/headers/TraceIdHeader'
+            x-b3-spanid:
+              $ref: '#/components/headers/SpanIdHeader'
+            user-id:
+              $ref: '#/components/headers/UserIdHeader'
+            x-request-id:
+              $ref: '#/components/headers/RequestIdHeader'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Test'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /test/update:
+    put:
+      tags:
+        - Test
+      summary: Update test
+      description: Updates an existing test record
+      operationId: updateTest
+      parameters:
+        - $ref: '#/components/parameters/TraceIdHeader'
+        - $ref: '#/components/parameters/SpanIdHeader'
+        - $ref: '#/components/parameters/UserIdHeader'
+        - name: id
+          in: query
+          description: Test ID
+          required: true
+          schema:
+            type: string
+            example: test123
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateTestRequest'
+      responses:
+        '200':
+          description: Test updated successfully
+          headers:
+            x-b3-traceid:
+              $ref: '#/components/headers/TraceIdHeader'
+            x-b3-spanid:
+              $ref: '#/components/headers/SpanIdHeader'
+            user-id:
+              $ref: '#/components/headers/UserIdHeader'
+            x-request-id:
+              $ref: '#/components/headers/RequestIdHeader'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Test'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /test/delete:
+    delete:
+      tags:
+        - Test
+      summary: Delete test
+      description: Deletes a test record from the database
+      operationId: deleteTest
+      parameters:
+        - $ref: '#/components/parameters/TraceIdHeader'
+        - $ref: '#/components/parameters/SpanIdHeader'
+        - $ref: '#/components/parameters/UserIdHeader'
+        - name: id
+          in: query
+          description: Test ID
+          required: true
+          schema:
+            type: string
+            example: test123
+      responses:
+        '200':
+          description: Test deleted successfully
+          headers:
+            x-b3-traceid:
+              $ref: '#/components/headers/TraceIdHeader'
+            x-b3-spanid:
+              $ref: '#/components/headers/SpanIdHeader'
+            user-id:
+              $ref: '#/components/headers/UserIdHeader'
+            x-request-id:
+              $ref: '#/components/headers/RequestIdHeader'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Test deleted successfully
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /test/list:
+    get:
+      tags:
+        - Test
+      summary: List all tests
+      description: Retrieves all test records from the database
+      operationId: listTests
+      parameters:
+        - $ref: '#/components/parameters/TraceIdHeader'
+        - $ref: '#/components/parameters/SpanIdHeader'
+        - $ref: '#/components/parameters/UserIdHeader'
+      responses:
+        '200':
+          description: Tests retrieved successfully
+          headers:
+            x-b3-traceid:
+              $ref: '#/components/headers/TraceIdHeader'
+            x-b3-spanid:
+              $ref: '#/components/headers/SpanIdHeader'
+            user-id:
+              $ref: '#/components/headers/UserIdHeader'
+            x-request-id:
+              $ref: '#/components/headers/RequestIdHeader'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  tests:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Test'
+                  count:
+                    type: integer
+                    example: 2
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+components:
+  schemas:
+    Test:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: string
+          description: Unique identifier for the test
+          example: test123
+        name:
+          type: string
+          description: Name of the test
+          example: My Test
+
+    CreateTestRequest:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: string
+          description: Unique identifier for the test
+          example: test123
+          minLength: 1
+        name:
+          type: string
+          description: Name of the test
+          example: My Test
+          minLength: 1
+
+    UpdateTestRequest:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          description: Updated name of the test
+          example: Updated Test Name
+          minLength: 1
+
+    Error:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+          description: Error code in ALL_CAPS
+          example: VALIDATION_FAILED
+          enum:
+            - VALIDATION_FAILED
+            - BAD_REQUEST
+            - NOT_FOUND
+            - MISSING_HEADER
+            - INVALID_HEADER
+            - INTERNAL_SERVER_ERROR
+            - DB_CONNECTION_FAILED
+            - DB_NOT_CONNECTED
+            - QUERY_EXECUTION_FAILED
+        message:
+          type: string
+          description: Human-readable error message
+          example: Test ID is required
+
+  parameters:
+    TraceIdHeader:
+      name: x-b3-traceid
+      in: header
+      description: Distributed tracing trace ID (alphanumeric)
+      required: true
+      schema:
+        type: string
+        pattern: '^[a-zA-Z0-9]+$'
+        example: trace123abc
+
+    SpanIdHeader:
+      name: x-b3-spanid
+      in: header
+      description: Distributed tracing span ID (alphanumeric)
+      required: true
+      schema:
+        type: string
+        pattern: '^[a-zA-Z0-9]+$'
+        example: span456def
+
+    UserIdHeader:
+      name: user-id
+      in: header
+      description: User identifier (alphanumeric)
+      required: true
+      schema:
+        type: string
+        pattern: '^[a-zA-Z0-9]+$'
+        example: user789
+
+  headers:
+    TraceIdHeader:
+      description: Trace ID echoed from request
+      schema:
+        type: string
+        example: trace123abc
+
+    SpanIdHeader:
+      description: Span ID echoed from request
+      schema:
+        type: string
+        example: span456def
+
+    UserIdHeader:
+      description: User ID echoed from request
+      schema:
+        type: string
+        example: user789
+
+    RequestIdHeader:
+      description: Generated unique request ID
+      schema:
+        type: string
+        format: uuid
+        example: 550e8400-e29b-41d4-a716-446655440000
+
+  responses:
+    BadRequest:
+      description: Bad request - validation failed or missing required parameters
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            validation_failed:
+              summary: Validation failed
+              value:
+                code: VALIDATION_FAILED
+                message: Test ID is required
+            bad_request:
+              summary: Bad request
+              value:
+                code: BAD_REQUEST
+                message: Invalid request body
+            missing_header:
+              summary: Missing required header
+              value:
+                code: MISSING_HEADER
+                message: Missing required header x-b3-traceid
+            invalid_header:
+              summary: Invalid header format
+              value:
+                code: INVALID_HEADER
+                message: Invalid header format x-b3-traceid must be alphanumeric
+
+    NotFound:
+      description: Resource not found
+      headers:
+        x-b3-traceid:
+          $ref: '#/components/headers/TraceIdHeader'
+        x-b3-spanid:
+          $ref: '#/components/headers/SpanIdHeader'
+        user-id:
+          $ref: '#/components/headers/UserIdHeader'
+        x-request-id:
+          $ref: '#/components/headers/RequestIdHeader'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: NOT_FOUND
+            message: Test record not found
+
+    InternalServerError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            internal_error:
+              summary: Internal server error
+              value:
+                code: INTERNAL_SERVER_ERROR
+                message: An unexpected error occurred
+            db_error:
+              summary: Database error
+              value:
+                code: QUERY_EXECUTION_FAILED
+                message: Database query execution failed
